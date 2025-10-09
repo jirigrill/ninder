@@ -4,6 +4,7 @@
 	const { card, shadow }: { card: Card | undefined; shadow: boolean } = $props();
 	import { fittedtext } from '$lib/actions/fittedtext';
 	import * as m from '$lib/paraglide/messages.js';
+	import { surname } from '$lib/client/SettingsClient';
 </script>
 
 {#if card}
@@ -14,10 +15,12 @@
 	>
 		<!-- Top section with name and flags -->
 		<div class="flex-shrink-0 pt-8 px-8">
-			<h1 use:fittedtext class="w-full text-8xl font-bold text-white text-center">{card.name}</h1>
-			<div class="mb-6 mt-5 flex flex-wrap justify-center text-4xl">
+			<h1 use:fittedtext class="w-full text-8xl font-bold text-white text-center">
+				{card.name}{#if $surname}{' '}{$surname}{/if}
+			</h1>
+			<div class="mb-6 mt-5 flex flex-wrap justify-center text-xl">
 				{#each card.countries as country}
-					<span class="fi mb-2 ml-1 mr-1 fi-{country.toLowerCase()}"></span>
+					<span class="fi mb-1 ml-1 mr-1 fi-{country.toLowerCase()}"></span>
 				{/each}
 			</div>
 		</div>

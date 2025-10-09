@@ -45,7 +45,8 @@ install:
 dev: db-up
 	@echo "Starting development server..."
 	@echo "App will be available at: http://localhost:5173"
-	npm run dev
+	@echo "Local network access: http://$$(ipconfig getifaddr en0):5173"
+	npm run dev -- --host
 
 # Database commands
 db-up:

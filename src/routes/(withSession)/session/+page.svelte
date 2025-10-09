@@ -5,9 +5,11 @@
 	import { secureAuth } from '$lib/auth-secure';
 	import * as Card from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
 	import { goto } from '$app/navigation';
 	import * as m from '$lib/paraglide/messages.js';
 	import { onMount } from 'svelte';
+	import { getSurname, setSurname } from '$lib/client/SettingsClient';
 
 	const client = useQueryClient();
 	const user = secureAuth.getCurrentUser();
@@ -53,12 +55,57 @@
 		secureAuth.logout();
 		goto('/auth');
 	}
+
+	let surname = $state('');
+	let saveSuccess = $state(false);
+
+	onMount(() => {
+		surname = getSurname();
+	});
+
+	function handleSaveSurname() {
+		setSurname(surname);
+		saveSuccess = true;
+		setTimeout(() => {
+			saveSuccess = false;
+		}, 2000);
+	}
 </script>
 
-<GenericTitleHeader title={'Session'} />
+<GenericTitleHeader title={'Settings'} />
 
-<div class="flex h-full flex-col items-center justify-center">
-	<div class="w-4/5">
+<div class="flex h-full flex-col items-center justify-center overflow-y-auto py-4">
+	<div class="w-4/5 space-y-4">
+		<!-- Surname Settings Card -->
+		<Card.Root class="flex flex-col items-center">
+			<Card.Header>
+				<Card.Title>Surname</Card.Title>
+				<Card.Description>Set your surname to see full names on cards</Card.Description>
+			</Card.Header>
+			<Card.Content class="w-full">
+				<div class="flex flex-col gap-2">
+					<Input
+						type="text"
+						placeholder="Enter your surname"
+						bind:value={surname}
+					/>
+					<Button
+						class={saveSuccess ? "w-full bg-green-600" : "w-full"}
+						onclick={handleSaveSurname}
+					>
+						{#if saveSuccess}
+							<i class="fa-solid fa-check mr-2"></i>
+							Saved!
+						{:else}
+							<i class="fa-solid fa-save mr-2"></i>
+							Save Surname
+						{/if}
+					</Button>
+				</div>
+			</Card.Content>
+		</Card.Root>
+
+		<!-- Session Management Card -->
 		<Card.Root class="flex flex-col items-center">
 			<Card.Header>
 				<Card.Title>{m.session_dialog_title()}</Card.Title>
