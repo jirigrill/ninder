@@ -15,7 +15,6 @@
 	let { children, data } = $props();
 
 	let loading = $state(true);
-	let hideAppBar = $state(false);
 	let pathSegment = $state('categories');
 	let currentUser = $state(null);
 
@@ -61,12 +60,6 @@
 
 	function setPathSegment() {
 		const path = window.location.pathname;
-		if (path === '/session/new') {
-			hideAppBar = true;
-		} else {
-			hideAppBar = false;
-		}
-
 		const segments = path.split('/');
 
 		if (segments.length < 2) {
@@ -99,8 +92,7 @@
 {:else}
 	<div class="flex h-full w-full flex-col bg-slate-100">
 		{@render children()}
-		{#if !hideAppBar}
-			<div class="flex flex-row justify-between pb-2 pl-4 pr-4 pt-2">
+		<div class="flex flex-row justify-between pb-2 pl-4 pr-4 pt-2">
 				<a
 					href="/"
 					aria-label="categories"
@@ -157,7 +149,6 @@
 						class:text-slate-400={pathSegment !== 'session'}
 					></i>
 				</a>
-			</div>
-		{/if}
+		</div>
 	</div>
 {/if}
