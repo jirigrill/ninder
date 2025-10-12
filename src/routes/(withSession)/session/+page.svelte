@@ -10,6 +10,7 @@
 	import * as m from '$lib/paraglide/messages.js';
 	import { onMount } from 'svelte';
 	import { getSurname, setSurname } from '$lib/client/SettingsClient';
+	import AddCustomName from '$lib/components/AddCustomName.svelte';
 
 	const client = useQueryClient();
 	const user = secureAuth.getCurrentUser();
@@ -102,6 +103,17 @@
 						{/if}
 					</Button>
 				</div>
+			</Card.Content>
+		</Card.Root>
+
+		<!-- Add Custom Name Card -->
+		<Card.Root class="flex flex-col items-center">
+			<Card.Header>
+				<Card.Title>Custom Names</Card.Title>
+				<Card.Description>Add your own custom names to swipe through (max 50 per session)</Card.Description>
+			</Card.Header>
+			<Card.Content class="w-full">
+				<AddCustomName />
 			</Card.Content>
 		</Card.Root>
 

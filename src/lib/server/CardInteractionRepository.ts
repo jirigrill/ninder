@@ -72,6 +72,8 @@ export async function createInteraction(
 	action: 'disliked' | 'liked' | 'superliked',
 	categoryOrigin: string
 ): Promise<void> {
+	// nameId can be negative for custom names (e.g., -8 refers to custom_names.id = 8)
+	// We store everything in card_interactions table
 	let existingInteractions = await getPartnerCardInteractions(userId, [nameId]);
 	if (existingInteractions.length > 0) {
 		await prisma.card_interactions.updateMany({
@@ -112,10 +114,11 @@ export async function getLikedByPartner(
 }
 
 export async function isMatch(partnerUserId: string, cardId: number): Promise<boolean> {
+	// cardId can be negative for custom names - stored directly in card_interactions
 	const result = await prisma.card_interactions.findFirst({
-		where: { 
-			user_id: partnerUserId, 
-			name_id: cardId, 
+		where: {
+			user_id: partnerUserId,
+			name_id: cardId,
 			OR: [
 				{ action: 'liked' },
 				{ action: 'superliked' }

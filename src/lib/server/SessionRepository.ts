@@ -3,7 +3,13 @@ import prisma from './PrismaContext';
 
 export async function getSessions(userId: string): Promise<Session[]> {
 	const sessions = await prisma.sessions.findMany({
-		where: { OR: [{ partneruserid: userId }, { initiatoruserid: userId }] }
+		where: { OR: [{ partneruserid: userId }, { initiatoruserid: userId }] },
+		orderBy: [
+			// Prioritize sessions with partners (partneruserid is not null)
+			{ partneruserid: { sort: 'asc', nulls: 'last' } },
+			// Then by most recent (highest id = newest)
+			{ id: 'desc' }
+		]
 	});
 
 	return sessions.map((session) => ({

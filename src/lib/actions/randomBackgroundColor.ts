@@ -19,7 +19,8 @@ export function randombackgroundcolor(node: HTMLElement, cardId: number): Action
 }
 
 function setBackgroundColor(node: HTMLElement, cardId: number) {
-	const randomIndex = cardId % gradients.length;
+	// Use Math.abs to handle negative IDs (custom names)
+	const randomIndex = Math.abs(cardId) % gradients.length;
 	const randomGradient = gradients[randomIndex];
 	node.classList.add(...randomGradient);
 }

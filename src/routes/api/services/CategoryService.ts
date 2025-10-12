@@ -7,6 +7,7 @@ import {
 import { getCategories } from '$lib/server/CategoryRepository';
 import type { CategoryProgress } from '$lib/types';
 import { SessionService } from './SessionService';
+import prisma from '$lib/server/PrismaContext';
 
 export class CategoryService {
 	private sessionService: SessionService;
@@ -19,10 +20,11 @@ export class CategoryService {
 		const categories = await getCategories(set, userId);
 		const interactedCards = await getCardInteractions(userId, sex);
 
-		let categoryProgress: CategoryProgress[] = this.#calculateCountryCategoryProgress(
+		let categoryProgress: CategoryProgress[] = await this.#calculateCountryCategoryProgress(
 			interactedCards,
 			categories,
-			sex
+			sex,
+			userId
 		);
 		categoryProgress = this.#calculateMixedCategoryProgress(categoryProgress, interactedCards);
 		if (set === 'popular' || set === 'quick') {
@@ -59,7 +61,7 @@ export class CategoryService {
 		return categoryProgress;
 	}
 
-	#calculateCountryCategoryProgress(
+	async #calculateCountryCategoryProgress(
 		interactedCards: InteractedCards[],
 		categories: {
 			name: string;
@@ -71,12 +73,22 @@ export class CategoryService {
 			icon_class: string;
 			visible: boolean | null;
 		}[],
-		sex: string
+		sex: string,
+		userId: string
 	) {
+		// Get user's session to count custom names
+		const session = await this.sessionService.getSessionByUserId(userId);
+		const sessionId = session?.id;
+
+		// Get custom name counts per category
+		const customNameCounts = sessionId
+			? await this.#getCustomNameCountsPerCategory(sessionId, sex)
+			: new Map<number, number>();
+
 		const categoryProgress: CategoryProgress[] = categories.map((category) => ({
 			name: category.name,
 			letterCode: category.letter_code ?? '',
-			totalCards: this.#getTotalCards(sex, category),
+			totalCards: this.#getTotalCards(sex, category) + (customNameCounts.get(category.id) || 0),
 			swipedCards: this.#calculateCardCountForCategory(interactedCards, category.id),
 			iconClass: category.icon_class,
 			id: category.id
@@ -123,5 +135,32 @@ export class CategoryService {
 			card.categories.includes(categoryId)
 		);
 		return interactedCardsInCategory.length;
+	}
+
+	async #getCustomNameCountsPerCategory(sessionId: number, sex: string): Promise<Map<number, number>> {
+		// This counts ALL custom names in the session (not filtered by user interactions)
+		// This is correct because we want to show the total available names, not just unswipped ones
+		const customNames = await prisma.custom_names.findMany({
+			where: {
+				session_id: sessionId,
+				...(sex !== 'all' ? { sex: { in: ['all', sex] } } : {})
+			},
+			include: {
+				custom_name_categories: {
+					select: { category_id: true }
+				}
+			}
+		});
+
+		// Count custom names per category
+		const countsMap = new Map<number, number>();
+		for (const customName of customNames) {
+			for (const cnc of customName.custom_name_categories) {
+				const currentCount = countsMap.get(cnc.category_id) || 0;
+				countsMap.set(cnc.category_id, currentCount + 1);
+			}
+		}
+
+		return countsMap;
 	}
 }
