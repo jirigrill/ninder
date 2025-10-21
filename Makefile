@@ -28,9 +28,11 @@ help:
 	@echo "  make scrape-status  - Check how many names have been scraped"
 	@echo ""
 	@echo "Docker:"
-	@echo "  make docker-dev   - Start full app with Docker Compose"
-	@echo "  make docker-prod  - Build and start production Docker"
+	@echo "  make docker-dev   - Start full app with Docker Compose (dev env)"
 	@echo "  make docker-down  - Stop all Docker containers"
+	@echo ""
+	@echo "Production (on server):"
+	@echo "  make prod-deploy  - Deploy production (uses docker-compose.prod.yml)"
 	@echo ""
 	@echo "Utilities:"
 	@echo "  make clean        - Clean node_modules and rebuild"
@@ -143,18 +145,24 @@ scrape-status:
 
 # Docker commands
 docker-dev:
-	@echo "Starting full app with Docker Compose..."
+	@echo "Starting full app with Docker Compose (development)..."
+	@echo "Note: For local development with npm, use 'make dev' instead"
 	docker-compose up --build -d
-	@echo "App available at: http://localhost:3002"
-
-docker-prod:
-	@echo "Building and starting production Docker..."
-	docker-compose -f docker-compose.yml up --build -d
 	@echo "App available at: http://localhost:3002"
 
 docker-down:
 	@echo "Stopping all Docker containers..."
 	docker-compose down
+
+# Production deployment (on server)
+prod-deploy:
+	@echo "Deploying production version..."
+	@echo "Pulling latest code from git..."
+	git pull origin master
+	@echo "Building and starting production containers..."
+	docker-compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+	@echo "Production deployment complete!"
+	@echo "App should be available on port 3002"
 
 # Utility commands
 clean:
