@@ -39,9 +39,35 @@ export async function getCardInteractions(
 		}
 	});
 
+	// For custom names (negative IDs), we need to fetch categories separately
+	const customNameIds = queryResult
+		.filter(r => r.name_id && r.name_id < 0)
+		.map(r => Math.abs(r.name_id!));
+
+	const customNameCategories = customNameIds.length > 0
+		? await prisma.custom_names.findMany({
+			where: { id: { in: customNameIds } },
+			select: {
+				id: true,
+				custom_name_categories: {
+					select: { category_id: true }
+				}
+			}
+		})
+		: [];
+
+	const customCategoriesMap = new Map(
+		customNameCategories.map(cn => [
+			-cn.id, // Store with negative ID
+			cn.custom_name_categories.map(cnc => cnc.category_id)
+		])
+	);
+
 	return queryResult.map((result) => ({
 		name_id: result.name_id || -1,
-		categories: result.names?.name_categories.map((category) => category.category_id) ?? []
+		categories: result.name_id && result.name_id < 0
+			? customCategoriesMap.get(result.name_id) ?? []
+			: result.names?.name_categories.map((category) => category.category_id) ?? []
 	}));
 }
 
